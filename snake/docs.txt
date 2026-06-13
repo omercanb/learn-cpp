@@ -1,0 +1,13 @@
+Plan
+
+Parts of the first version
+    A grid that is drawn to the terminal
+    A snake in that grid
+    An apple randomly created on a non snake tile
+    No timer related actions
+    A move input being read from the terminal that will only act on enter
+    Redrawing of the grid after every move
+
+Simple design
+    A constant state of board size
+    A changing state of the snake's tiles and the apple
