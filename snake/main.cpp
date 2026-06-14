@@ -56,35 +56,11 @@ fromChar(char c) {
     }
 }
 
-class Grid {
-  public:
+struct Grid {
     const int height;
     const int width;
-    std::vector<std::vector<Tile>> data;
 
     Grid(int height, int width) : height(height), width(width) {
-        for (int i = 0; i < height; i++) {
-            data.emplace_back();
-            for (int j = 0; j < width; j++) {
-                data.back().push_back(Tile::Empty);
-            }
-        }
-    }
-
-    Tile get(int row, int col) {
-        return data.at(row).at(col);
-    }
-
-    Tile get(Point v) {
-        return data.at(v.y).at(v.x);
-    }
-
-    void set(int row, int col, Tile tile) {
-        data[row][col] = tile;
-    }
-
-    void set(Point v, Tile tile) {
-        data[v.y][v.x] = tile;
     }
 };
 
@@ -131,8 +107,12 @@ class Game {
         if (gameWon) {
             std::cout << "Congrats! Game Won!\n";
         }
+        if (gameLost) {
+            std::cout << "Game Lost!\n";
+        }
     }
 
+  private:
     void render() {
         using std::cout;
         for (int i = 0; i < grid.width + 2; ++i) {
@@ -178,10 +158,12 @@ class Game {
         snakeHead = newHead;
 
         if (tile == Tile::SnakeBody && snakeBody.back() != newHead) {
-            loseGame();
+            gameLost = true;
+            return;
         }
-        if (newHead.x < 0 || newHead.x >= grid.width || newHead.y < 0 || newHead.y >= grid.height) {
-            loseGame();
+        if (!isInGrid(newHead)) {
+            gameLost = true;
+            return;
         }
 
         if (tile == Tile::Apple) {
@@ -235,11 +217,6 @@ class Game {
         return Tile::Empty;
     }
 
-    void loseGame() {
-        std::cout << "Game Lost\n";
-        gameLost = true;
-    }
-
     bool isInGrid(Point p) {
         if (p.x < 0 || p.x >= grid.width || p.y < 0 || p.y >= grid.height) {
             return false;
@@ -247,7 +224,6 @@ class Game {
         return true;
     }
 
-  private:
     std::string_view getPrintableChar(Tile t) {
         switch (t) {
         case Tile::Empty:
