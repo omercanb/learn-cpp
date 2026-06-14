@@ -70,17 +70,22 @@ class Game {
     static constexpr std::string_view snakeHeadChar{"Ö"};
     static constexpr std::string_view appleChar{"@"};
 
+    enum class Mode { Timer,
+                      Manual };
+
+    Grid grid;
+    Mode mode;
+
     Point snakeHead;
     std::vector<Point> snakeBody;
     std::optional<Point> apple;
     Direction direction;
 
-    Grid grid;
     bool gameLost = false;
     bool gameWon = false;
 
   public:
-    Game(int height, int width) : grid(height, width) {
+    Game(int height, int width, Mode mode = Mode::Manual) : grid(height, width), mode(mode) {
         snakeHead = {height / 2, width / 2};
         snakeBody.push_back({height / 2, width / 2 - 1});
         direction = Direction::Right;
@@ -93,6 +98,14 @@ class Game {
     }
 
     void start() {
+        if (mode == Mode::Manual) {
+            startManualMode();
+        } else if (mode == Mode::Timer) {
+            startTimerMode();
+        }
+    }
+
+    void startManualMode() {
         render();
         while (!gameLost && !gameWon) {
             Direction newDirection = readInput();
@@ -110,6 +123,9 @@ class Game {
         if (gameLost) {
             std::cout << "Game Lost!\n";
         }
+    }
+
+    void startTimerMode() {
     }
 
   private:
